@@ -1,9 +1,12 @@
-# vdiff
+# id_vdiff
+
+Crate `id_vdiff`, binary and library `vdiff` (formerly `rust/tools/vdiff` in
+Industrial/nixos-dotfiles).
 
 The package-level diff of two Nix closures: what `nvd diff` prints, read
 straight from the store database. It replaces nvd in the update and deploy
 flow (GH-153). Written in Voltaic 0.2.1 (`src/*.vlt`, compiled by `build.rs`)
-with id_effect 0.13.0; the store primitives are nix-store-core's.
+with id_effect 0.13.0; the store primitives are [id_vstore](https://github.com/Industrial/id_vstore)'s (`nix_store_core`).
 
 ```
 vdiff [--json] [--db PATH] <old> <new>
@@ -122,4 +125,4 @@ For vdeploy (#159). Stable: a change a reader could notice bumps `schema`.
 - `closure` and `app`: argument handling, generation links, path resolution,
   and a real walk of `/run/current-system` where there is one.
 
-`default.nix` packages the crate as its own test run.
+`nix/package.nix` packages the crate as its own test run.
