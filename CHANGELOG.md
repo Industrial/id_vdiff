@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 - 2026-12-29
+
+- Voltaic 3.1.0 (from 0.3.0), the pin every id_v* crate uses. No behaviour change.
+
 ## 0.1.0 - 2026-12-28
 
 First release, extracted from `rust/tools/vdiff` in Industrial/nixos-dotfiles
