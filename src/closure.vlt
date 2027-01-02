@@ -24,7 +24,7 @@ instance Monad (Result e)
 -- on its own connection (a connection is `Send` but not `Sync`).
 import std::path::Path
 
-import id_effect::{Effect, HNil, fail, succeed, suspend, zip_par}
+import id_effect::{Effect, HNil, from_result, suspend, zip_par}
 
 import nix_store_core::db
 
@@ -64,12 +64,6 @@ pub data Root
   pub label String
   pub root String
   pub sw (Option String)
-
--- An effect for a computed result: the planned failure stays typed.
-pub lifted : given <A: Send + 'static, E: Send + 'static> Result A E -> Effect A E HNil
-lifted r =
-  | r is Ok a = succeed a
-  | r is Err e = fail e
 
 -- The argument as Python's `Path` prints it, the way nvd's `<<<`/`>>>` lines
 -- show it: no empty or `.` components, no trailing slash.
@@ -127,7 +121,7 @@ read_closure db_path label root selected_root =
 
 -- One closure walk, as an effect.
 pub walk : String -> Root -> String -> Effect Closure VdiffError HNil
-walk db_path root selected_root = suspend (move \-> lifted (read_closure db_path root.label root.root selected_root))
+walk db_path root selected_root = suspend (move \-> from_result (read_closure db_path root.label root.root selected_root))
 
 -- nvd's selected set: the `sw` when both sides have one, else the root.
 selected_of : &Root -> bool -> String
