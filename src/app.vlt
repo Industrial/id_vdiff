@@ -14,11 +14,11 @@
 -- (exit 0, 1 on a typed failure, 101 on a defect, 130 on Ctrl-C).
 import std::io::Write
 
-import id_effect::{Effect, HNil, suspend}
+import id_effect::{Effect, HNil, from_result, suspend}
 
 import nix_store_core::db
 
-import crate::closure::{Root, VdiffError, both, last_two, lifted, resolve}
+import crate::closure::{Root, VdiffError, both, last_two, resolve}
 
 import crate::closure::VdiffError::{Output, Usage}
 
@@ -96,24 +96,12 @@ pub program : Options -> Effect () VdiffError HNil
 program o =
   json = o.json
   db_path = o.db.clone ()
-  ((suspend (move \-> lifted (roots_of (&o)))).flat_map (move \roots -> walk_both db_path roots)).flat_map (move \closures -> suspend (move \-> lifted (write_out (render json closures))))
+  ((suspend (move \-> from_result (roots_of (&o)))).flat_map (move \roots -> walk_both db_path roots)).flat_map (move \closures -> suspend (move \-> from_result (write_out (render json closures))))
 
 walk_both : String -> (Root, Root) -> Effect (Closure, Closure) VdiffError HNil
 walk_both db_path roots =
   (old, new) = roots
   both db_path old new
-
--- A failure as run_main prints it (`error: <this>`): the message, not Debug.
--- (`Box<str>`, not `String`: Voltaic derives Debug for a `String` field.)
-pub data Failed
-  message (Box str)
-
-instance std::fmt::Debug Failed
-  fmt : &Self -> &mut std::fmt::Formatter -> std::fmt::Result
-  fmt it f = f.write_str (&it.message)
-
-failed : VdiffError -> Failed
-failed e = Failed { message = format!("vdiff: {e}").into_boxed_str () }
 
 -- The process.
 pub main_code : std::process::ExitCode
@@ -123,7 +111,7 @@ main_code =
   | o.help =
     println!("{USAGE}")
     std::process::ExitCode::SUCCESS
-  | _ = id_effect_cli::run_main ((program o).map_err failed) HNil (id_effect_cli::RunMainConfig::default ())
+  | _ = id_effect_cli::run_main ((program o).map_err (id_effect_cli::Failed::prefixed "vdiff")) HNil (id_effect_cli::RunMainConfig::default ())
 
 @cfg test
 argv : Vec &str -> Vec String
