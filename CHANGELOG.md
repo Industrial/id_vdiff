@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 - 2027-01-02
+
+### Fixes and other changes
+
+- chore(deps): bump 3 dependencies to their latest releases (#4) (2c7d627)
+
 ## 0.1.1 - 2026-12-29
 
 - Voltaic 3.1.0 (from 0.3.0), the pin every id_v* crate uses. No behaviour change.
